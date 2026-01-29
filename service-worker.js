@@ -1,15 +1,15 @@
-const CACHE_NAME = 'money-tracker-v2';
+const CACHE_NAME = 'money-tracker-v3';
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/assets/css/styles.css',
-  '/assets/js/app.js',
-  '/assets/js/chart.min.js',
-  '/assets/js/supabase.js',
-  '/assets/icons/icon.svg',
-  '/assets/icons/icon-192x192.svg',
-  '/assets/icons/icon-512x512.svg',
+  './',
+  './index.html',
+  './manifest.json',
+  './assets/css/styles.css',
+  './assets/js/app.js',
+  './assets/js/chart.min.js',
+  './assets/js/supabase.js',
+  './assets/icons/icon.svg',
+  './assets/icons/icon-192x192.svg',
+  './assets/icons/icon-512x512.svg',
   'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap',
   'https://fonts.googleapis.com/icon?family=Material+Icons'
 ];
