@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Tracker</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Track your income and expenses easily">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Money Tracker">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json?v=2">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icons/icon.svg">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="header-title">Money Tracker</h1>
+            <div class="month-year-picker" id="monthYearPicker">
+                <div class="picker-container">
+                    <select id="monthPicker" class="picker-select" onchange="changeMonth()">
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                    <select id="yearPicker" class="picker-select" onchange="changeMonth()"></select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Home View -->
+        <div id="homeView" class="view-panel active">
+            <!-- Current Balance Card -->
+            <div class="card balance-card" style="flex-shrink: 0;">
+                <div class="card-body">
+                    <div class="balance-content">
+                        <div class="balance-info">
+                            <div class="balance-icon">
+                                <span class="material-icons">account_balance_wallet</span>
+                            </div>
+                            <div>
+                                <div class="balance-label">Current Balance</div>
+                                <div class="balance-amount">
+                                    <span style="font-size: 14px;">RM</span>
+                                    <span id="balance">0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="balance-period" id="balanceMonth">Jan 2026</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Income and Expense Grid -->
+            <div class="income-expense-grid">
+                <!-- Income Section -->
+                <div class="transaction-section">
+                    <div class="section-header">
+                        <div class="section-title income">
+                            <span class="material-icons">add_circle</span>
+                            <h2>Income</h2>
+                        </div>
+                        <div class="section-total">
+                            <div class="section-total-label">RM</div>
+                            <div class="section-total-amount income" id="incomeTotal">0.00</div>
+                        </div>
+                    </div>
+                    <div id="incomeList" class="transaction-list"></div>
+                </div>
+
+                <!-- Expense Section -->
+                <div class="transaction-section">
+                    <div class="section-header">
+                        <div class="section-title expense">
+                            <span class="material-icons">remove_circle</span>
+                            <h2>Expense</h2>
+                        </div>
+                        <div class="section-total">
+                            <div class="section-total-label">RM</div>
+                            <div class="section-total-amount expense" id="expenseTotal">0.00</div>
+                        </div>
+                    </div>
+                    <div id="expenseList" class="transaction-list"></div>
+                </div>
+            </div>
+
+            <!-- FAB Container -->
+            <div class="fab-container">
+                <div class="fab-row">
+                    <button class="btn btn-success" onclick="openAddModal('income')">
+                        <span class="material-icons">add</span>
+                        Income
+                    </button>
+                    <button class="btn btn-danger" onclick="openAddModal('expense')">
+                        <span class="material-icons">remove</span>
+                        Expense
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Worth Tracker View -->
+        <div id="worthView" class="view-panel">
+            <div class="chart-container">
+                <div class="chart-canvas-wrapper">
+                    <canvas id="worthChart"></canvas>
+                </div>
+
+                <!-- Period Selector -->
+                <div class="period-selector">
+                    <button onclick="changeWorthPeriod('1m')" id="period-1m" class="period-btn active">1M</button>
+                    <button onclick="changeWorthPeriod('6m')" id="period-6m" class="period-btn">6M</button>
+                    <button onclick="changeWorthPeriod('1y')" id="period-1y" class="period-btn">1Y</button>
+                    <button onclick="changeWorthPeriod('2y')" id="period-2y" class="period-btn">2Y</button>
+                    <button onclick="changeWorthPeriod('5y')" id="period-5y" class="period-btn">5Y</button>
+                    <button onclick="changeWorthPeriod('all')" id="period-all" class="period-btn">All</button>
+                </div>
+
+                <!-- Net Worth Display -->
+                <div class="net-worth-display">
+                    <div class="net-worth-label">Total Net Worth</div>
+                    <div class="net-worth-amount">RM <span id="totalWorth">0.00</span></div>
+                    <div id="worthChange" class="net-worth-change">
+                        <span class="material-icons" id="worthChangeIcon">trending_up</span>
+                        <span id="worthChangeAmount">+RM 0.00</span>
+                        <span id="worthChangePercent">(+0.00%)</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin-top: 8px;">vs previous update</div>
+                </div>
+            </div>
+
+            <!-- Assets List -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="material-icons">account_balance_wallet</span>
+                        My Assets
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddAssetModal()">
+                        <span class="material-icons">add</span>
+                        Add
+                    </button>
+                </div>
+                <div id="assetsList" class="card-body"></div>
+            </div>
+        </div>
+
+        <!-- Debt View -->
+        <div id="debtView" class="view-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="material-icons">credit_card</span>
+                        Total Debt
+                    </div>
+                    <button class="btn btn-secondary" onclick="openDebtModal()">
+                        <span class="material-icons">add</span>
+                        Add
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="debt-summary">
+                        <div class="debt-summary-info">
+                            <div class="debt-summary-icon">
+                                <span class="material-icons">payments</span>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant);">Total Debt</div>
+                                <div class="debt-amount">RM <span id="totalDebtAmount">0.00</span></div>
+                                <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin-top: 2px;">Next: RM <span id="nextMonthDebt" style="color: var(--md-sys-color-on-surface);">0.00</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="debtList" class="card-body"></div>
+            </div>
+        </div>
+
+        <!-- Saving View -->
+        <div id="savingView" class="view-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="material-icons">account_balance_wallet</span>
+                        Saving Goals
+                    </div>
+                    <button class="btn btn-primary" onclick="openSavingModal()">
+                        <span class="material-icons">add</span>
+                        Add
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant);">Next Month Total</div>
+                    <div style="font-size: var(--font-size-lg); font-weight: 700; color: var(--md-sys-color-on-surface);">RM <span id="nextMonthSaving">0.00</span></div>
+                </div>
+                <div id="savingList" class="card-body"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="bottom-nav-list">
+                <div class="bottom-nav-item active" id="homeBtn" onclick="switchView('home')">
+                    <span class="material-icons">home</span>
+                    <span>Home</span>
+                </div>
+                <div class="bottom-nav-item" id="worthBtn" onclick="switchView('worth')">
+                    <span class="material-icons">trending_up</span>
+                    <span>Worth</span>
+                </div>
+                <div class="bottom-nav-item" id="debtBtn" onclick="switchView('debt')">
+                    <span class="material-icons">credit_card</span>
+                    <span>Debt</span>
+                </div>
+                <div class="bottom-nav-item" id="savingBtn" onclick="switchView('saving')">
+                    <span class="material-icons">account_balance_wallet</span>
+                    <span>Saving</span>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Income/Expense Modal -->
+    <div id="entryModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button id="deleteEntryBtn" class="btn btn-icon" onclick="deleteCurrentEntry()" title="Delete" style="margin-right: 8px; background: none; border: none; color: var(--md-sys-color-on-surface-variant); cursor: pointer; display: none;">
+                    <span class="material-icons">delete</span>
+                </button>
+                <h3 class="modal-title" id="modalTitle">Add Entry</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" id="entryName" class="form-input" placeholder="Enter name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount (RM)</label>
+                    <input type="number" id="entryAmount" class="form-input" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-text" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEntry()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debt Modal -->
+    <div id="debtModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="debtModalTitle">Add Debt</h3>
+                <button class="modal-close" onclick="closeDebtModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Debt Name</label>
+                    <input type="text" id="debtName" class="form-input" placeholder="e.g., Car Loan">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Platform</label>
+                    <input type="text" id="debtPlatform" class="form-input" placeholder="e.g., Maybank, CIMB">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="debtIncludeInTotal" class="checkbox-input">
+                    <label for="debtIncludeInTotal" class="checkbox-label">Include in next month total</label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">First Month of Payment</label>
+                    <div style="display: flex; gap: 8px;">
+                        <select id="debtStartMonth" class="form-input form-select" style="flex: 1;">
+                            <option value="01">January</option>
+                            <option value="02">February</option>
+                            <option value="03">March</option>
+                            <option value="04">April</option>
+                            <option value="05">May</option>
+                            <option value="06">June</option>
+                            <option value="07">July</option>
+                            <option value="08">August</option>
+                            <option value="09">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                        <select id="debtStartYear" class="form-input form-select" style="width: 100px;"></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Due Day of Month (1-31)</label>
+                    <input type="number" id="debtDueDay" class="form-input" min="1" max="31" placeholder="e.g., 26">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Months Already Paid</label>
+                    <input type="number" id="debtAlreadyPaid" class="form-input" min="0" placeholder="0">
+                    <small style="color: var(--md-sys-color-on-surface-variant); font-size: 12px;">This reduces your total debt remaining</small>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="advancedModeCheckbox" class="checkbox-input" onchange="toggleAdvancedMode()">
+                    <label for="advancedModeCheckbox" class="checkbox-label">Advanced (Different amounts each month)</label>
+                </div>
+                <div id="simpleMode">
+                    <div class="form-group">
+                        <label class="form-label">Monthly Payment (RM)</label>
+                        <input type="number" id="debtMonthly" class="form-input" step="0.01" oninput="calculateTotalDebt()" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duration (Months)</label>
+                        <input type="number" id="debtDuration" class="form-input" oninput="calculateTotalDebt()" placeholder="24">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Total Debt (RM) - Auto Calculated</label>
+                        <input type="number" id="debtTotal" class="form-input" step="0.01" readonly placeholder="0.00">
+                    </div>
+                </div>
+                <div id="advancedModeContainer" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Number of Months</label>
+                        <input type="number" id="advancedDuration" class="form-input" oninput="generateAdvancedFields()" placeholder="24">
+                    </div>
+                    <div id="advancedFieldsContainer" style="max-height: 250px; overflow-y: auto;"></div>
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label class="form-label">Total Debt (RM) - Auto Calculated</label>
+                        <input type="number" id="advancedTotal" class="form-input" step="0.01" readonly placeholder="0.00">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-text" onclick="closeDebtModal()">Cancel</button>
+                <button class="btn btn-secondary" onclick="saveDebt()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saving Modal -->
+    <div id="savingModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="savingModalTitle">Add Saving Goal</h3>
+                <button class="modal-close" onclick="closeSavingModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Saving Goal Name</label>
+                    <input type="text" id="savingName" class="form-input" placeholder="e.g., Emergency Fund">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="savingIncludeInTotal" class="checkbox-input">
+                    <label for="savingIncludeInTotal" class="checkbox-label">Include in next month total</label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Amount (RM)</label>
+                    <input type="number" id="savingTarget" class="form-input" step="0.01" oninput="calculateSavingSuggestion()" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Date</label>
+                    <input type="date" id="savingTargetDate" class="form-input" oninput="calculateSavingSuggestion()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Initial Amount Saved (RM)</label>
+                    <input type="number" id="savingInitial" class="form-input" step="0.01" oninput="calculateSavingSuggestion()" placeholder="0.00">
+                </div>
+                <div id="savingSuggestion" class="suggestion-box" style="display: none;">
+                    <span class="material-icons">lightbulb</span>
+                    <span class="suggestion-text"><strong>Suggestion:</strong> Save <span id="suggestedAmount" style="font-weight: 700;">RM 0</span> per month</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Platform</label>
+                    <input type="text" id="savingPlatform" class="form-input" placeholder="e.g., Maybank, CIMB">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Monthly Saving (RM)</label>
+                    <input type="number" id="savingMonthly" class="form-input" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Duration (Months)</label>
+                    <input type="number" id="savingDuration" class="form-input" placeholder="12">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-text" onclick="closeSavingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveSaving()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div id="deleteModal" class="modal-backdrop confirm-modal-backdrop">
+        <div class="confirm-modal-content">
+            <div class="confirm-icon">
+                <span class="material-icons">warning</span>
+            </div>
+            <h3 class="confirm-title">Delete Entry?</h3>
+            <p class="confirm-message">This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button class="btn btn-text" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Asset Modal -->
+    <div id="addAssetModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Asset</h3>
+                <button class="modal-close" onclick="closeAddAssetModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Asset Name</label>
+                    <input type="text" id="assetName" class="form-input" placeholder="e.g., Versa, Wahed, Gold, BTC">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Initial Amount (RM)</label>
+                    <input type="number" id="assetAmount" class="form-input" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="assetDate" class="form-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-text" onclick="closeAddAssetModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAsset()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Asset Modal -->
+    <div id="updateAssetModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Update <span id="updateAssetName"></span></h3>
+                <button class="modal-close" onclick="closeUpdateAssetModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="background-color: var(--md-sys-color-surface-container); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                    <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant);">Current Value</div>
+                    <div style="font-size: 18px; font-weight: 700; color: var(--md-sys-color-on-surface);">RM <span id="currentAssetValue">0.00</span></div>
+                    <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin-top: 4px;">Last updated: <span id="lastUpdateDate">-</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">New Amount (RM)</label>
+                    <input type="number" id="updateAmount" class="form-input" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="updateDate" class="form-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-text" onclick="closeUpdateAssetModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveUpdate()">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Asset History Modal -->
+    <div id="historyModal" class="modal-backdrop">
+        <div class="modal-content" style="max-height: 85vh;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="historyAssetName"></h3>
+                <div style="display: flex; gap: 8px;">
+                    <button class="modal-close" onclick="confirmDeleteAsset()" style="color: var(--md-sys-color-error);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                    </button>
+                    <button class="modal-close" onclick="closeHistoryModal()">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+            </div>
+            <div id="historyList" class="modal-body" style="max-height: calc(85vh - 160px); overflow-y: auto;"></div>
+            <div class="modal-footer">
+                <button class="btn btn-tonal" style="width: 100%;" onclick="openUpdateAssetModalFromHistory()">
+                    <span class="material-icons">add</span>
+                    Update Value
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Entry Modal -->
+    <div id="editEntryModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Entry</h3>
+                <button class="modal-close" onclick="closeEditEntryModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Amount (RM)</label>
+                    <input type="number" id="editAmount" class="form-input" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="editDate" class="form-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-text" onclick="closeEditEntryModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEditEntry()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal-backdrop">
+        <div class="modal-content" style="max-width: 400px; border-radius: 24px;">
+            <div style="text-align: center; padding: 24px;">
+                <div style="width: 64px; height: 64px; border-radius: 50%; background-color: var(--md-sys-color-error-container); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                    <span class="material-icons" style="color: var(--md-sys-color-on-error-container); font-size: 32px;">warning</span>
+                </div>
+                <h3 class="modal-title" id="confirmTitle" style="margin-bottom: 8px;">Confirm Delete?</h3>
+                <p style="font-size: 14px; color: var(--md-sys-color-on-surface-variant); margin-bottom: 24px;" id="confirmMessage">This action cannot be undone.</p>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-text" style="flex: 1;" onclick="closeConfirmModal()">Cancel</button>
+                    <button class="btn" style="flex: 1; background-color: var(--md-sys-color-error); color: var(--md-sys-color-on-error);" onclick="executeConfirmAction()">Delete</button>
+                </div>
+            </div>
+        </div>
+
+    <script src="assets/js/supabase.js"></script>
+    <script src="assets/js/chart.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((registration) => {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch((err) => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+
+        // Install prompt for PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent the mini-infobar from appearing on mobile
+            e.preventDefault();
+            // Stash the event so it can be triggered later.
+            deferredPrompt = e;
+            // You can show your own install button here if needed
+            console.log('PWA install prompt ready');
+        });
+    </script>
+</body>
+</html>
